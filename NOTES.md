@@ -66,5 +66,21 @@
   change the decay rate. The 0.5 s gap leaves about 0.4 s of tail, only 10-15 dB of decay for T60 1.5-2 s.
   96 steps/octave was redundant (10-19 tones per resonance).
 
+## Step 2 third run: wrong microphone
+- Defaults (30-400 Hz, 24 steps/octave, 0.6 s / 1.0 s). Diagnostics: mic "XLink Gateway", 8000 Hz,
+  delay 176.5 ms: a Bluetooth device was connected and Safari took input from it (phone-call profile).
+  Decay times 3-10 s, mostly fitted over 6-10 dB: not usable. The page now shows the microphone in use
+  and warns if it is not the phone's own or is below 44.1 kHz.
+
+## Step 2 fourth set (bathroom, iPhone mic, 80-800 Hz, 24 steps/octave, 0.5 s / 1.0 s, 4 runs, last one sent)
+- Top: 276 Hz 5.47 s and 214 Hz 5.05 s, both fitted over < 9 dB; neighbouring tones with 19-25 dB fits gave
+  about 1.0-1.2 s. Then 245 Hz 2.52 s, 495 Hz 2.24 s, 436 Hz 2.03 s, 643 Hz 2.02 s (single tones with
+  20+ dB fits, neighbours 0.6-0.7 s). Typical 0.58 s. Delay 85-92 ms (it was 69 ms in the second run).
+- Frequencies near those of earlier runs: about 233-236, 267, 302-305, 337, 357, 436-447 Hz; the ranking
+  differs from run to run.
+- Change: no correction for the tail cut off by the next tone (it made noise-limited tails look 5-13 s
+  long); fit only to 10 dB above the noise; rank only fits over >= 10 dB. Simulation now reads low
+  instead of high: 55 Hz 1.27-1.59 s (actual 1.6), 87 Hz 1.35-1.50 (1.5), 140 Hz 0.49-0.63 (0.8).
+
 ## Room mode formula
 Axial modes: f = n * c / (2 L), c about 343 m/s at 20 °C. A 4 m dimension gives 43, 86, 129 Hz ...

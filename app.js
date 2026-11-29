@@ -55,6 +55,14 @@ $('start').onclick = async () => {
   diag('Mic: ' + track.label);
   diag('Supported constraints: ' + Object.keys(navigator.mediaDevices.getSupportedConstraints()).join(', '));
   diag('Applied settings: ' + JSON.stringify(track.getSettings(), null, 1));
+  // A Bluetooth or other external input (often 8 or 16 kHz, with call processing and extra delay) is not
+  // suitable for the measurement; say which input is in use and warn if it is not the phone's own mic.
+  const set = track.getSettings();
+  $('micInfo').textContent = 'Microphone: ' + (track.label || 'unknown') + (set.sampleRate ? ', ' + set.sampleRate + ' Hz' : '');
+  if (!/iPhone|built-in/i.test(track.label || '') || (set.sampleRate && set.sampleRate < 44100)) {
+    $('micWarn').textContent = 'This is not the phone\'s own microphone, or its sample rate is low. ' +
+      'Disconnect Bluetooth audio devices, reload the page and start again.';
+  }
   if (track.getCapabilities) diag('Capabilities: ' + JSON.stringify(track.getCapabilities(), null, 1));
 
   const src = micSource = ctx.createMediaStreamSource(stream);
