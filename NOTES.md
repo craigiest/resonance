@@ -66,5 +66,11 @@
   change the decay rate. The 0.5 s gap leaves about 0.4 s of tail, only 10-15 dB of decay for T60 1.5-2 s.
   96 steps/octave was redundant (10-19 tones per resonance).
 
+## Step 2 third run: wrong microphone
+- Defaults (30-400 Hz, 24 steps/octave, 0.6 s / 1.0 s). Diagnostics: mic "XLink Gateway", 8000 Hz,
+  delay 176.5 ms: a Bluetooth device was connected and Safari took input from it (phone-call profile).
+  Decay times 3-10 s, mostly fitted over 6-10 dB: not usable. The page now shows the microphone in use
+  and warns if it is not the phone's own or is below 44.1 kHz.
+
 ## Room mode formula
 Axial modes: f = n * c / (2 L), c about 343 m/s at 20 °C. A 4 m dimension gives 43, 86, 129 Hz ...

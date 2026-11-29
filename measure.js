@@ -48,7 +48,7 @@ const Measure = (() => {
     ctx = context;
     sr = ctx.sampleRate;
     try {
-      await ctx.audioWorklet.addModule('recorder-worklet.js?v=5');
+      await ctx.audioWorklet.addModule('recorder-worklet.js?v=6');
       node = new AudioWorkletNode(ctx, 'recorder', {
         numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit',
       });
