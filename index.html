@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Resonance</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header>
   <h1>Resonance</h1>
-  <p class="sub">Step 1: microphone and speaker test</p>
+  <p class="sub">Step 2: stepped tones</p>
 </header>
 
 <section id="startBox">
@@ -19,6 +19,40 @@
 </section>
 
 <section id="main" hidden>
+  <h2>Measure: stepped tones</h2>
+  <p class="hint">Put the phone on the floor in a corner of the room, keep quiet, and don't touch it during the run.
+    Each tone is held, then stopped; the room's ring-down after each tone is measured.</p>
+  <div class="row">
+    <label>From <input id="mFrom" type="number" value="30" inputmode="decimal"></label>
+    <label>to <input id="mTo" type="number" value="400" inputmode="decimal"> Hz</label>
+  </div>
+  <div class="row">
+    <label><input id="mSpo" type="number" value="24" inputmode="numeric"> steps per octave</label>
+  </div>
+  <div class="row">
+    <label>Tone <input id="mTone" type="number" value="0.6" step="0.1" inputmode="decimal"> s</label>
+    <label>gap <input id="mGap" type="number" value="1.0" step="0.1" inputmode="decimal"> s</label>
+  </div>
+  <p id="mEst" class="hint"></p>
+  <button id="mRun" disabled>Run measurement</button>
+  <p id="mStatus" class="hint"></p>
+  <p id="mWarn" class="warn"></p>
+
+  <div id="mResults" hidden>
+    <h3>Resonances, ranked by decay time</h3>
+    <table class="results">
+      <thead><tr><th>#</th><th>Freq.</th><th>Note</th><th>Decay</th><th>× typical</th><th>Level</th></tr></thead>
+      <tbody id="mTable"></tbody>
+    </table>
+    <p id="mMedian" class="hint"></p>
+    <h3>Decay time (T60)</h3>
+    <canvas id="mDecay" class="graph"></canvas>
+    <h3>Level while playing <span class="dim">(orange) and background noise (gray)</span></h3>
+    <canvas id="mLevel" class="graph"></canvas>
+    <div class="row"><button id="mCopy" class="small">Copy results</button></div>
+  </div>
+
+  <h2>Live spectrum</h2>
   <div class="readouts">
     <div><span class="label">Level</span><span id="level">–</span></div>
     <div><span class="label">Loudest</span><span id="peak">–</span><span id="peakDb" class="small">–</span></div>
@@ -30,7 +64,7 @@
     <button id="clearHold" class="small">Clear hold</button>
   </div>
 
-  <h2>Sound</h2>
+  <h2>Test sound</h2>
   <div class="row">
     <label>Tone <input type="number" id="freq" value="440" min="20" max="20000" inputmode="decimal"> Hz</label>
     <button id="tone">Play tone</button>
@@ -52,6 +86,7 @@
   <button id="copy" class="small">Copy diagnostics</button>
 </section>
 
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
+<script src="measure.js?v=4"></script>
 </body>
 </html>

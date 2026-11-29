@@ -36,3 +36,12 @@ pre {
   background: #000; padding: 10px; border-radius: 6px; font-size: 12px;
   white-space: pre-wrap; word-break: break-word;
 }
+h3 { font-size: 1rem; margin: 1.2rem 0 0.4rem; }
+.dim { color: var(--dim); font-weight: normal; }
+.warn { color: #ff6b6b; margin: 0.25rem 0; }
+.warn:empty { display: none; }
+button:disabled { opacity: 0.4; }
+canvas.graph { height: 200px; }
+table.results { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.95rem; }
+table.results th { text-align: left; color: var(--dim); font-weight: normal; font-size: 0.8rem; }
+table.results th, table.results td { padding: 4px 6px 4px 0; border-bottom: 1px solid #222; white-space: nowrap; }

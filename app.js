@@ -1,10 +1,10 @@
 'use strict';
-// Step 1: microphone and speaker test.
+// Microphone start, live spectrum and test tones (step 1). The stepped-tone measurement is in measure.js.
 
 const $ = id => document.getElementById(id);
 const F_MIN = 20, F_MAX = 20000, DB_MIN = -120, DB_MAX = 0;
 
-let ctx, stream, analyser, freqData, holdData, timeData, outGain, osc = null, sweepEnd = 0, sweepInfo = null;
+let ctx, stream, micSource, analyser, freqData, holdData, timeData, outGain, osc = null, sweepEnd = 0, sweepInfo = null;
 const diagLines = [];
 
 function diag(line) {
@@ -57,7 +57,7 @@ $('start').onclick = async () => {
   diag('Applied settings: ' + JSON.stringify(track.getSettings(), null, 1));
   if (track.getCapabilities) diag('Capabilities: ' + JSON.stringify(track.getCapabilities(), null, 1));
 
-  const src = ctx.createMediaStreamSource(stream);
+  const src = micSource = ctx.createMediaStreamSource(stream);
   analyser = ctx.createAnalyser();
   analyser.fftSize = 32768;
   analyser.smoothingTimeConstant = 0.3;
@@ -81,6 +81,7 @@ $('start').onclick = async () => {
   $('startBox').hidden = true;
   $('main').hidden = false;
   requestAnimationFrame(draw);
+  Measure.init(ctx, micSource);
 };
 
 function fmtSec(s) { return s === undefined ? 'n/a' : (s * 1000).toFixed(1) + ' ms'; }
