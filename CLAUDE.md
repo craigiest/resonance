@@ -11,8 +11,12 @@ step with a list of what to test on the iPhone).
 
 ## Status
 - Step 1 (mic and speaker test): verified on the iPhone (iOS 18.6 Safari, GitHub Pages). Findings in NOTES.md.
-- Step 2 (stepped tones with gaps): written; checked against a simulated room in headless Chromium only.
-  Not yet tested on the iPhone.
+- Step 2 (stepped tones with gaps): tested on the iPhone in a bathroom (80-4000 Hz, 12 steps/octave,
+  tone 0.2 s, gap 0.5 s): top result 286 Hz (T60 1.46 s, 3.7x typical), matching the resonance the
+  developer hears when singing near 300 Hz. No decays measured below about 190 Hz (phone speaker too weak);
+  default 30 Hz start is silent for about a minute. Second run (96 steps/octave, 0.2 s / 0.5 s) had a dropout;
+  gap detection, sanity checks and an energy-decay fit added since (simulation only). Open: external speaker,
+  default range, high-frequency entries, tone/gap defaults.
 
 ## Caching
 GitHub Pages lets browsers cache files for about 10 minutes, and Safari has served an old `app.js`/`style.css`

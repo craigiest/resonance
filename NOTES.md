@@ -36,5 +36,35 @@
   low resonances. Not yet tested in a real room.
 - UNVERIFIED: Safari's Screen Wake Lock keeps the screen on during a run.
 
+## Step 2 first real test (bathroom, iPhone speaker)
+- 80-4000 Hz, 12 steps/octave, tone 0.2 s, gap 0.5 s. Top: 286 Hz T60 1.46 s (x3.7), 238 Hz 0.95 s,
+  306 Hz 0.74 s, 335 Hz 0.69 s. Typical (lower quartile) 0.39 s. The developer hears a strong resonance
+  near 300 Hz when singing in that room: matches.
+- No decay below about 190 Hz: level 20-30 dB above noise at 80-180 Hz, but the tail was below noise
+  by the time the averaging window cleared the direct sound (not confirmed per tone; the per-tone notes
+  were not sent).
+- Entries 806 Hz-2.5 kHz were 1.4-1.8x typical with ring frequency equal to the tone (about +49 cents,
+  the grid offset): probably reverberation, not single resonances.
+- Separate resonances exist up to about the Schroeder frequency, 2000 * sqrt(T60 / V) Hz (V in m3).
+  Small hard rooms (bathroom, about 10 m3, T60 about 1 s) give about 600 Hz; a 40 m3 living room with
+  0.4 s gives about 200 Hz.
+
+## Step 2 second real test (bathroom, 100-800 Hz, 96 steps/octave, tone 0.2 s, gap 0.5 s)
+- Top: 333 Hz (2.21 s), 357 Hz (1.36 s), 135 Hz (1.34 s), 236 Hz (1.14 s), 730, 305, 267, 545, 447, 778 Hz.
+- The developer heard the tones stop briefly. The recording was blank (-240 dB) at 118-120 Hz, and at
+  129-133 Hz the ring-down was louder than the tone (playback and recording out of step): the 135 Hz
+  entry came from there and is not real. Cause unknown.
+- The 333 Hz and 357 Hz decay times came from fits over only 6 and 10 dB.
+- Changes after this run: recording gaps are detected (logged in diagnostics) and overlapping tones skipped;
+  tones less than 10 dB above the noise ('tone not heard') or with a ring-down louder than the tone
+  ('timing error') are skipped; the decay is fitted to the energy decay curve (Schroeder integration,
+  noise subtracted, one correction for the tail cut off by the next tone) instead of the dB envelope;
+  only decays fitted over at least 8 dB are ranked. Simulation: 55, 87, 140 Hz with T60 1.66, 1.52,
+  0.58 s (actual about 1.6, 1.5, 0.8 s).
+- Tone and gap: a resonance builds up with time constant T60/6.9 (0.15-0.3 s for T60 1-2 s), so a 0.2 s
+  tone reaches about half to three quarters of full amplitude; that lowers the start level but does not
+  change the decay rate. The 0.5 s gap leaves about 0.4 s of tail, only 10-15 dB of decay for T60 1.5-2 s.
+  96 steps/octave was redundant (10-19 tones per resonance).
+
 ## Room mode formula
 Axial modes: f = n * c / (2 L), c about 343 m/s at 20 °C. A 4 m dimension gives 43, 86, 129 Hz ...
