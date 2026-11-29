@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Resonance</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Resonance</h1>
+  <p class="sub">Step 1: microphone and speaker test</p>
+</header>
+
+<section id="startBox">
+  <label class="row"><input type="checkbox" id="processing"> Leave voice processing on (for comparison)</label>
+  <button id="start">Start microphone</button>
+  <p class="hint">Turn the volume up. Allow microphone access when asked. Reload the page to switch the processing setting.</p>
+</section>
+
+<section id="main" hidden>
+  <div class="readouts">
+    <div><span class="label">Level</span><span id="level">–</span></div>
+    <div><span class="label">Loudest</span><span id="peak">–</span></div>
+  </div>
+  <canvas id="spectrum"></canvas>
+  <div class="row">
+    <label><input type="checkbox" id="hold" checked> Peak hold</label>
+    <button id="clearHold" class="small">Clear hold</button>
+  </div>
+
+  <h2>Sound</h2>
+  <div class="row">
+    <label>Tone <input type="number" id="freq" value="440" min="20" max="20000" inputmode="decimal"> Hz</label>
+    <button id="tone">Play tone</button>
+  </div>
+  <div class="row">
+    <label>Sweep <input id="sweepFrom" type="number" value="20" inputmode="decimal">
+      to <input id="sweepTo" type="number" value="20000" inputmode="decimal"> Hz,
+      <input id="sweepSecs" type="number" value="10" inputmode="decimal"> s</label>
+    <button id="sweep">Play sweep</button>
+  </div>
+  <div class="row">
+    <label>Volume <input type="range" id="volume" min="-40" max="0" value="-6" step="1"></label>
+    <span id="volumeVal">-6 dB</span>
+  </div>
+  <p id="sweepNow" class="hint"></p>
+
+  <h2>Diagnostics</h2>
+  <pre id="diag"></pre>
+  <button id="copy" class="small">Copy diagnostics</button>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>

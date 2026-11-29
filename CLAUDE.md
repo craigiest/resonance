@@ -1,0 +1,11 @@
+# Resonance: notes for Claude Code
+
+Read PLAN.md first; its working agreement governs the workflow (one step at a time, stop after each
+step with a list of what to test on the iPhone).
+
+- Plain HTML/CSS/JS in the repo root (`index.html`, `style.css`, `app.js`), no libraries, no build.
+- Mark unverified Safari/iOS facts `UNVERIFIED` in code and list them in NOTES.md.
+- Claude Code cannot test on an iPhone; headless Chromium with a fake mic only catches script errors.
+
+## Status
+- Step 1 (mic and speaker test): written, checked in headless Chromium only. Not yet tested on the iPhone.
