@@ -99,5 +99,12 @@
 - Listen: slider over the measure range (log), +/- 5 cent buttons, glides while playing; tapping a result
   row sets it.
 
+## Refine run on the phone (bathroom, refine of 90-900 Hz full run)
+- Refined: 233 Hz 2.84 s (from tones at 241-250 Hz, where the tone level drops about 8-10 dB and the fits
+  are 11-15 dB), then 509, 845, 446, 409, 289, 223 Hz at 0.46-0.87 s against a typical 0.48 s.
+- The developer does not hear the same resonances by ear: results not trusted; paused for now.
+- Listening slider now steps at most 1 Hz at the top of the range (step count from the range), +/- 1 Hz
+  buttons, optional pulsing (on/off durations). Measurement progress shown in fixed columns.
+
 ## Room mode formula
 Axial modes: f = n * c / (2 L), c about 343 m/s at 20 °C. A 4 m dimension gives 43, 86, 129 Hz ...

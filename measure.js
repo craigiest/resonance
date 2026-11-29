@@ -48,7 +48,7 @@ const Measure = (() => {
     ctx = context;
     sr = ctx.sampleRate;
     try {
-      await ctx.audioWorklet.addModule('recorder-worklet.js?v=8');
+      await ctx.audioWorklet.addModule('recorder-worklet.js?v=9');
       node = new AudioWorkletNode(ctx, 'recorder', {
         numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit',
       });
@@ -117,6 +117,8 @@ const Measure = (() => {
     $('mTitle').textContent = p.refine ? 'Refined resonances, ranked by decay time' : 'Resonances, ranked by decay time';
     $('mWarn').textContent = '';
     $('mResults').hidden = false;
+    $('mProgress').hidden = false;
+    status('');
     render();
     requestWakeLock();
   }
@@ -155,6 +157,7 @@ const Measure = (() => {
     $('mRun').classList.remove('on');
     $('tone').disabled = $('sweep').disabled = $('lPlay').disabled = false;
     if (!r.p.refine) prelim = r;
+    $('mProgress').hidden = true;
     updateRefine();
     render();
     status(message);
@@ -171,12 +174,14 @@ const Measure = (() => {
     if (ctx.state !== 'running') { stopRun('Audio stopped (' + ctx.state + '). The run ended early.'); return; }
     const now = ctx.currentTime;
     const k = Math.floor((now - r.stepsT) / r.period);
-    if (k < 0) status('Measuring background noise…');
-    else if (k < r.p.freqs.length) {
-      const f = r.p.freqs[k];
-      status('Tone ' + (k + 1) + ' of ' + r.p.freqs.length + ': ' + f.toFixed(1) + ' Hz (' + noteName(f) +
-        '), ' + fmtDuration(r.end - now) + ' left');
-    }
+    // Progress in fixed columns (one value per cell, no wrapping), so nothing shifts as the numbers change.
+    const n = r.p.freqs.length, kk = Math.min(Math.max(k, -1), n - 1);
+    const f = kk >= 0 ? r.p.freqs[kk] : null;
+    $('pTone').textContent = kk >= 0 ? (kk + 1) + '/' + n : 'noise';
+    $('pFreq').textContent = f ? (f < 100 ? f.toFixed(1) : f.toFixed(0)) + ' Hz' : '–';
+    $('pNote').textContent = f ? noteName(f) : '–';
+    const left = Math.max(0, Math.round(r.end - now));
+    $('pLeft').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
     if (r.offset === null) {
       if (!recordedUpTo(r.markT + 0.6)) return;
       findOffset();

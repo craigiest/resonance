@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Resonance</title>
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <header>
@@ -37,6 +37,12 @@
   <p id="micInfo" class="hint"></p>
   <p id="micWarn" class="warn"></p>
   <button id="mRun" disabled>Run measurement</button>
+  <div id="mProgress" class="readouts progress" hidden>
+    <div><span class="label">Tone</span><span id="pTone">–</span></div>
+    <div><span class="label">Frequency</span><span id="pFreq">–</span></div>
+    <div><span class="label">Note</span><span id="pNote">–</span></div>
+    <div><span class="label">Left</span><span id="pLeft">–</span></div>
+  </div>
   <p id="mStatus" class="hint"></p>
   <p id="mWarn" class="warn"></p>
 
@@ -65,9 +71,14 @@
   <div class="row"><span id="lFreq" class="big">–</span><span id="lNote" class="big dim"></span></div>
   <input type="range" id="lSlider" class="wide" min="0" max="1000" step="1">
   <div class="row">
-    <button id="lDown" class="small">−5¢</button>
-    <button id="lUp" class="small">+5¢</button>
+    <button id="lDown" class="small">−1 Hz</button>
+    <button id="lUp" class="small">+1 Hz</button>
     <button id="lPlay">Play</button>
+  </div>
+  <div class="row">
+    <label><input type="checkbox" id="lPulse"> Pulse:</label>
+    <label>on <input id="lOn" type="number" value="1" step="0.1" inputmode="decimal"> s</label>
+    <label>off <input id="lOff" type="number" value="1" step="0.1" inputmode="decimal"> s</label>
   </div>
 
   <h2>Live spectrum</h2>
@@ -104,8 +115,8 @@
   <button id="copy" class="small">Copy diagnostics</button>
 </section>
 
-<script src="app.js?v=8"></script>
-<script src="measure.js?v=8"></script>
-<script src="listen.js?v=8"></script>
+<script src="app.js?v=9"></script>
+<script src="measure.js?v=9"></script>
+<script src="listen.js?v=9"></script>
 </body>
 </html>
