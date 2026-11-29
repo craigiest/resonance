@@ -96,7 +96,7 @@
 - Simulation (55, 87, 140 Hz; actual T60 about 1.6, 1.5, 0.8 s): full run 55.2 Hz 1.78 s, 86.7 Hz 0.68 s,
   140 Hz 0.32 s; refined 55.0 Hz 1.76 s, 87.0 Hz 1.49 s, 140 Hz 0.37 s. The weak 140 Hz resonance
   (small gain, short decay, about 2.5x the general 0.3 s) is not separated from the general reverberation.
-- Listen: slider over the measure range (log), +/- 5 cent buttons, glides while playing; tapping a result
+- Listen: slider over the Test sound sweep range (log; was the measure range), +/- 5 cent buttons, glides while playing; tapping a result
   row sets it.
 
 ## Refine run on the phone (bathroom, refine of 90-900 Hz full run)
