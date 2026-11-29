@@ -22,7 +22,8 @@ step with a list of what to test on the iPhone).
   made conservative since (simulation only). Fifth run: frequencies repeat, decay times vary about 2x.
   Refine pass (median of 3 longest tones per resonance) and listening slider added. Refine run on the phone:
   the developer does not hear the listed resonances; results not trusted (paused). Slider 1 Hz steps, pulsed
-  listening tone and fixed-column progress added (headless check only).
+  listening tone and fixed-column progress added (headless check only). Listen range now follows the Test sound
+  sweep range (developer's choice); double-tap zoom disabled (touch-action: manipulation).
 
 ## Caching
 GitHub Pages lets browsers cache files for about 10 minutes, and Safari has served an old `app.js`/`style.css`

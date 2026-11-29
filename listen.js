@@ -1,5 +1,5 @@
 'use strict';
-// Listening tone: a slider over the measure range (log scale) to check resonances by ear, with optional
+// Listening tone: a slider over the Test sound sweep range (log scale) to check resonances by ear, with optional
 // pulsing (tone on and off repeatedly) to hear how long each frequency rings after the tone stops.
 // Uses $, ctx, osc, sweepInfo, outGain, volume, startOsc, stopSound, noteName (app.js).
 
@@ -7,8 +7,9 @@ const Listen = (() => {
   let freq = 300, pulseTimer = null, nextPulse = 0;
 
   function range() {
-    const from = Math.min(10000, Math.max(20, Number($('mFrom').value) || 80));
-    const to = Math.max(from * 1.01, Math.min(10000, Number($('mTo').value) || 800));
+    // Follows the Test sound sweep range.
+    const from = Math.min(20000, Math.max(20, Number($('sweepFrom').value) || 20));
+    const to = Math.max(from * 1.01, Math.min(20000, Number($('sweepTo').value) || 20000));
     return { from, to };
   }
 
@@ -98,7 +99,7 @@ const Listen = (() => {
   };
   $('lPulse').addEventListener('change', restart);
   for (const id of ['lOn', 'lOff']) $(id).addEventListener('change', () => { if (pulseTimer) restart(); });
-  for (const id of ['mFrom', 'mTo']) $(id).addEventListener('change', show);
+  for (const id of ['sweepFrom', 'sweepTo']) $(id).addEventListener('change', show);
   show();
 
   return { set, pulsing: () => pulseTimer !== null };
