@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Resonance</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header>
@@ -41,17 +41,33 @@
   <p id="mWarn" class="warn"></p>
 
   <div id="mResults" hidden>
-    <h3>Resonances, ranked by decay time</h3>
+    <h3 id="mTitle">Resonances, ranked by decay time</h3>
     <table class="results">
       <thead><tr><th>#</th><th>Freq.</th><th>Note</th><th>Decay</th><th>× typical</th><th>Level</th></tr></thead>
       <tbody id="mTable"></tbody>
     </table>
     <p id="mMedian" class="hint"></p>
+    <p class="hint">Tap a row to set the listening tone below to that frequency.</p>
+    <h3>Refine</h3>
+    <p class="hint">Measures again around the top candidates of the last full run, with finer steps and longer gaps.
+      Each resonance's decay is the median of its three longest-ringing tones.</p>
+    <p id="mRefineEst" class="hint"></p>
+    <button id="mRefine" disabled>Refine top candidates</button>
     <h3>Decay time (T60)</h3>
     <canvas id="mDecay" class="graph"></canvas>
     <h3>Level while playing <span class="dim">(orange) and background noise (gray)</span></h3>
     <canvas id="mLevel" class="graph"></canvas>
     <div class="row"><button id="mCopy" class="small">Copy results</button></div>
+  </div>
+
+  <h2>Listen</h2>
+  <p class="hint">Play a tone and slide it through the range to hear which frequencies boom or linger.</p>
+  <div class="row"><span id="lFreq" class="big">–</span><span id="lNote" class="big dim"></span></div>
+  <input type="range" id="lSlider" class="wide" min="0" max="1000" step="1">
+  <div class="row">
+    <button id="lDown" class="small">−5¢</button>
+    <button id="lUp" class="small">+5¢</button>
+    <button id="lPlay">Play</button>
   </div>
 
   <h2>Live spectrum</h2>
@@ -88,7 +104,8 @@
   <button id="copy" class="small">Copy diagnostics</button>
 </section>
 
-<script src="app.js?v=7"></script>
-<script src="measure.js?v=7"></script>
+<script src="app.js?v=8"></script>
+<script src="measure.js?v=8"></script>
+<script src="listen.js?v=8"></script>
 </body>
 </html>

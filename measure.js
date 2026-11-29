@@ -6,7 +6,7 @@
 // Uses $, diag, volume, stopSound, noteName from app.js.
 
 const Measure = (() => {
-  let ctx, sr, node, ready = false, run = null, wakeLock = null;
+  let ctx, sr, node, ready = false, run = null, prelim = null, wakeLock = null;
 
   // ---------- settings ----------
 
@@ -48,7 +48,7 @@ const Measure = (() => {
     ctx = context;
     sr = ctx.sampleRate;
     try {
-      await ctx.audioWorklet.addModule('recorder-worklet.js?v=7');
+      await ctx.audioWorklet.addModule('recorder-worklet.js?v=8');
       node = new AudioWorkletNode(ctx, 'recorder', {
         numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit',
       });
@@ -88,10 +88,9 @@ const Measure = (() => {
 
   // ---------- run ----------
 
-  function start() {
+  function start(p) {
     if (!ready || (run && run.active)) return;
     stopSound();
-    const p = settings();
     const t0 = ctx.currentTime + 0.3;        // 1 s of silence for the noise level
     const markT = t0 + 1.0;                  // 1 kHz marker to measure the playback-to-recording delay
     const stepsT = t0 + 1.5;
@@ -113,7 +112,9 @@ const Measure = (() => {
 
     $('mRun').textContent = 'Stop';
     $('mRun').classList.add('on');
-    $('tone').disabled = $('sweep').disabled = true;
+    $('mRefine').disabled = true;
+    $('tone').disabled = $('sweep').disabled = $('lPlay').disabled = true;
+    $('mTitle').textContent = p.refine ? 'Refined resonances, ranked by decay time' : 'Resonances, ranked by decay time';
     $('mWarn').textContent = '';
     $('mResults').hidden = false;
     render();
@@ -152,7 +153,9 @@ const Measure = (() => {
     if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
     $('mRun').textContent = 'Run measurement';
     $('mRun').classList.remove('on');
-    $('tone').disabled = $('sweep').disabled = false;
+    $('tone').disabled = $('sweep').disabled = $('lPlay').disabled = false;
+    if (!r.p.refine) prelim = r;
+    updateRefine();
     render();
     status(message);
   }
@@ -348,19 +351,51 @@ const Measure = (() => {
   // Group the decays by the frequency the room rang at, longest decay first. A tone near a strong resonance
   // picks up a mix of it and the general room sound, which pulls its ring frequency up to about a semitone
   // off and shortens its decay, so a group spans one semitone. Two resonances closer than that are merged.
-  // Each group keeps the frequency, decay and level of its longest-ringing tone. Only decays measured
-  // over at least MIN_RANGE dB are ranked; shorter ones are too uncertain (shown dim in the graph).
+  // A group's decay and frequency are the medians of its (up to) 3 longest-ringing tones, so one stray long
+  // fit cannot top the list. Only decays measured over at least MIN_RANGE dB are used; shorter ones are too
+  // uncertain (shown dim in the graph).
   const MIN_RANGE = 10;
   function ranked(s) { return s.t60 && !s.note && s.range >= MIN_RANGE; }
-  function peaks() {
-    const pts = run.results.filter(ranked).sort((p, q) => q.t60 - p.t60);
+  function peaks(r = run) {
+    const pts = r.results.filter(ranked).sort((p, q) => q.t60 - p.t60);
     const groups = [];
     for (const s of pts) {
-      const g = groups.find(c => Math.abs(1200 * Math.log2(s.ringF / c.ringF)) < 100);
-      if (g) g.n++;
-      else groups.push({ ringF: s.ringF, t60: s.t60, level: s.level, n: 1 });
+      const g = groups.find(c => Math.abs(1200 * Math.log2(s.ringF / c.tones[0].ringF)) < 100);
+      if (g) g.tones.push(s); else groups.push({ tones: [s] });
     }
-    return groups.slice(0, 10);
+    for (const g of groups) {
+      const top = g.tones.slice(0, 3);
+      g.t60 = median(top.map(s => s.t60));
+      g.ringF = median(top.map(s => s.ringF));
+      g.level = median(top.map(s => s.level));
+      g.n = g.tones.length;
+    }
+    return groups.sort((p, q) => q.t60 - p.t60).slice(0, 10);
+  }
+
+  // ---------- refine: finer, slower steps around the top candidates of the last full run ----------
+
+  const REFINE_COUNT = 6, REFINE_SPO = 48, REFINE_HALF = 4;   // +/- 4 steps of 1/48 octave = +/- 1 semitone
+
+  function refineSettings() {
+    const cands = prelim ? peaks(prelim).slice(0, REFINE_COUNT) : [];
+    const all = [];
+    for (const c of cands) for (let k = -REFINE_HALF; k <= REFINE_HALF; k++) all.push(c.ringF * Math.pow(2, k / REFINE_SPO));
+    all.sort((x, y) => x - y);
+    const freqs = [];
+    for (const f of all) if (!freqs.length || Math.log2(f / freqs[freqs.length - 1]) * 2 * REFINE_SPO > 1) freqs.push(f);
+    const pp = prelim ? prelim.p : settings();
+    return { from: pp.from, to: pp.to, spo: REFINE_SPO, tone: Math.max(0.6, pp.tone), gap: Math.max(1.5, pp.gap),
+      freqs, refine: true, count: cands.length };
+  }
+
+  function updateRefine() {
+    const p = refineSettings();
+    $('mRefine').disabled = !p.freqs.length;
+    $('mRefineEst').textContent = p.freqs.length
+      ? p.count + ' candidates, ' + p.freqs.length + ' tones (' + p.tone + ' s tone, ' + p.gap + ' s gap), about ' +
+        fmtDuration(1.5 + p.freqs.length * (p.tone + p.gap))
+      : 'Run a measurement first.';
   }
 
   // ---------- display ----------
@@ -374,7 +409,7 @@ const Measure = (() => {
     // tones pick up a nearby resonance. Rows under 1.5 times that are greyed.
     const med = typicalDecay();
     const rows = top.map((s, i) =>
-      '<tr' + (isFinite(med) && s.t60 < 1.5 * med ? ' class="dim"' : '') + '><td>' + (i + 1) + '</td><td>' + fmtHz(s.ringF) + '</td><td>' + noteName(s.ringF) +
+      '<tr data-f="' + s.ringF.toFixed(3) + '"' + (isFinite(med) && s.t60 < 1.5 * med ? ' class="dim"' : '') + '><td>' + (i + 1) + '</td><td>' + fmtHz(s.ringF) + '</td><td>' + noteName(s.ringF) +
       '</td><td>' + s.t60.toFixed(2) + ' s</td><td>' + (isFinite(med) ? '×' + (s.t60 / med).toFixed(1) : '') +
       '</td><td>' + s.level.toFixed(0) + ' dB</td></tr>');
     $('mTable').innerHTML = rows.join('') ||
@@ -385,7 +420,11 @@ const Measure = (() => {
     drawLevel();
   }
 
-  function typicalDecay() { return quantile(run.results.filter(ranked).map(s => s.t60), 0.25); }
+  // A refine run only has tones near candidates, so its typical decay comes from the full run before it.
+  function typicalDecay() {
+    const base = run.p.refine && prelim ? prelim : run;
+    return quantile(base.results.filter(ranked).map(s => s.t60), 0.25);
+  }
 
   function fmt1(v) { return isFinite(v) ? v.toFixed(1) : ''; }
 
@@ -467,17 +506,25 @@ const Measure = (() => {
     const lo = vals.length ? Math.floor((Math.min(...vals) - 5) / 10) * 10 : -120;
     const hi = vals.length ? Math.ceil((Math.max(...vals) + 5) / 10) * 10 : 0;
     const { g, X, Y, dpr } = axes($('mLevel'), lo, hi, hi - lo > 60 ? 20 : 10, v => v + ' dB');
-    line(g, res.map(s => [X(s.f), isFinite(s.noise) ? Y(s.noise) : null]), '#777', dpr);
-    line(g, res.map(s => [X(s.f), isFinite(s.level) ? Y(s.level) : null]), '#ffb347', dpr);
+    const pts = key => {
+      const out = [];
+      res.forEach((s, i) => {
+        if (i > 0 && s.f / res[i - 1].f > 1.05) out.push([0, null]);   // separate refine ranges
+        out.push([X(s.f), isFinite(s[key]) ? Y(s[key]) : null]);
+      });
+      return out;
+    };
+    line(g, pts('noise'), '#777', dpr);
+    line(g, pts('level'), '#ffb347', dpr);
   }
 
   function resultsText() {
     const r = run, top = peaks();
-    const lines = ['Resonances (ranked by decay time):'];
+    const lines = [(r.p.refine ? 'Refined resonances' : 'Resonances') + ' (ranked by decay time):'];
     top.forEach((s, i) => lines.push((i + 1) + '. ' + fmtHz(s.ringF) + ' ' + noteName(s.ringF) +
       ', T60 ' + s.t60.toFixed(2) + ' s, level ' + s.level.toFixed(1) + ' dB, from ' + s.n + ' tone(s)'));
     lines.push('Typical decay (lower quartile): ' + typicalDecay().toFixed(2) + ' s');
-    lines.push('', 'Settings: ' + r.p.from + '-' + r.p.to + ' Hz, ' + r.p.spo + ' steps/octave, tone ' +
+    lines.push('', 'Settings: ' + (r.p.refine ? 'refine of ' + r.p.count + ' candidates, ' : '') + r.p.from + '-' + r.p.to + ' Hz, ' + r.p.spo + ' steps/octave, tone ' +
       r.p.tone + ' s, gap ' + r.p.gap + ' s, volume ' + $('volume').value + ' dB, peak input ' +
       (20 * Math.log10(r.peak + 1e-12)).toFixed(1) + ' dBFS, delay ' + (r.offset / sr * 1000).toFixed(1) + ' ms');
     lines.push('', 'f_Hz\tlevel_dB\tnoise_dB\tT60_s\trange_dB\ttail_dB\tring_Hz\tnote');
@@ -487,7 +534,12 @@ const Measure = (() => {
     return lines.join('\n');
   }
 
-  $('mRun').onclick = () => { if (run && run.active) stopRun('Stopped. ' + summary()); else start(); };
+  $('mRun').onclick = () => { if (run && run.active) stopRun('Stopped. ' + summary()); else start(settings()); };
+  $('mRefine').onclick = () => { if (!(run && run.active)) start(refineSettings()); };
+  $('mTable').addEventListener('click', e => {
+    const tr = e.target.closest('tr[data-f]');
+    if (tr) Listen.set(Number(tr.dataset.f));
+  });
   $('mCopy').onclick = () => {
     if (!run) return;
     navigator.clipboard.writeText(resultsText()).then(
@@ -495,6 +547,7 @@ const Measure = (() => {
       () => { $('mCopy').textContent = 'Copy failed'; });
   };
   window.addEventListener('resize', render);
+  updateRefine();
 
   return { init };
 })();

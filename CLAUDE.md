@@ -4,7 +4,8 @@ Read PLAN.md first; its working agreement governs the workflow (one step at a ti
 step with a list of what to test on the iPhone).
 
 - Plain HTML/CSS/JS in the repo root, no libraries, no build. `app.js`: mic start, live spectrum, test tones.
-  `measure.js`: stepped-tone measurement and analysis. `recorder-worklet.js`: AudioWorklet that records the mic.
+  `measure.js`: stepped-tone measurement, refine pass and analysis. `recorder-worklet.js`: AudioWorklet that
+  records the mic. `listen.js`: listening-tone slider.
 - Mark unverified Safari/iOS facts `UNVERIFIED` in code and list them in NOTES.md.
 - Claude Code cannot test on an iPhone. Headless Chromium (served over http, the worklet needs it) with a
   simulated room patched in place of the mic checks the analysis (see NOTES.md, step 2).
@@ -18,7 +19,8 @@ step with a list of what to test on the iPhone).
   gap detection, sanity checks and an energy-decay fit added since (simulation only). Open: external speaker,
   default range, high-frequency entries, tone/gap defaults. Third run used a Bluetooth input (XLink Gateway, 8 kHz):
   invalid; the page now shows the mic in use and warns. Fourth set (iPhone mic): long low-range fits; decay fit
-  made conservative since (simulation only). Repeatability between runs is the open question.
+  made conservative since (simulation only). Fifth run: frequencies repeat, decay times vary about 2x.
+  Refine pass (median of 3 longest tones per resonance) and listening slider added (simulation only).
 
 ## Caching
 GitHub Pages lets browsers cache files for about 10 minutes, and Safari has served an old `app.js`/`style.css`

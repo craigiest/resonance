@@ -17,7 +17,8 @@ with the phone mic.
 2. **Stepped tones with gaps.** Hold each tone, stop it, measure the ring-down at that frequency in the gap.
    The tail's phase drift gives the frequency the room actually rings at; tones are grouped by that
    frequency. Output: ranked list (frequency, note +/- cents, decay T60, times the typical decay, level),
-   a decay-time graph and a level graph (the frequency response as heard by the phone).
+   a decay-time graph and a level graph (the frequency response as heard by the phone). Added at the
+   developer's request: a refine pass around the top candidates, and a listening-tone slider.
 3. **Sweep method.** Exponential sweep, deconvolve to an impulse response, decay per frequency from it,
    same ranked list, to compare with step 2 (about 10 s instead of minutes).
 4. **Results.** Combine or compare the two methods.
