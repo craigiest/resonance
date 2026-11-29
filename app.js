@@ -195,14 +195,16 @@ function draw() {
   let sum = 0;
   for (let i = 0; i < timeData.length; i++) sum += timeData[i] * timeData[i];
   const rmsDb = 10 * Math.log10(sum / timeData.length + 1e-20);
-  $('level').textContent = rmsDb.toFixed(1) + ' dBFS';
+  $('level').textContent = rmsDb.toFixed(0) + ' dB';
 
   // Loudest bin in range
   const binHz = ctx.sampleRate / analyser.fftSize;
   let best = -Infinity, bestI = 0;
   const iLo = Math.ceil(F_MIN / binHz), iHi = Math.min(freqData.length - 1, Math.floor(F_MAX / binHz));
   for (let i = iLo; i <= iHi; i++) if (freqData[i] > best) { best = freqData[i]; bestI = i; }
-  $('peak').textContent = (bestI * binHz).toFixed(0) + ' Hz ' + noteName(bestI * binHz) + ', ' + best.toFixed(0) + ' dB';
+  $('peak').textContent = (bestI * binHz).toFixed(0) + ' Hz';
+  $('peakDb').textContent = best.toFixed(0) + ' dB';
+  $('note').textContent = noteName(bestI * binHz);
 
   // Sweep progress and end
   if (sweepInfo) {
@@ -219,11 +221,14 @@ function draw() {
   g.fillStyle = '#888';
   g.lineWidth = 1;
   g.font = (11 * dpr) + 'px system-ui';
+  let labelEnd = -Infinity;
   for (const f of [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]) {
     const x = Math.round(xOf(f, w)) + 0.5;
     g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke();
     const label = f >= 1000 ? (f / 1000) + 'k' : String(f);
-    g.fillText(label, Math.min(x + 2, w - 24 * dpr), h - 4 * dpr);
+    const lw = g.measureText(label).width;
+    const lx = Math.min(x + 2 * dpr, w - lw - 2 * dpr);
+    if (lx > labelEnd + 4 * dpr) { g.fillText(label, lx, h - 4 * dpr); labelEnd = lx + lw; }
   }
   for (let db = DB_MAX - 20; db > DB_MIN; db -= 20) {
     const y = Math.round(yOf(db, h)) + 0.5;
