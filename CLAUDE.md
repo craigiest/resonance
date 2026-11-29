@@ -8,4 +8,4 @@ step with a list of what to test on the iPhone).
 - Claude Code cannot test on an iPhone; headless Chromium with a fake mic only catches script errors.
 
 ## Status
-- Step 1 (mic and speaker test): written, checked in headless Chromium only. Not yet tested on the iPhone.
+- Step 1 (mic and speaker test): works on the iPhone (iOS 18.6 Safari, GitHub Pages). Readout jitter fix not yet checked on the device. Diagnostics, processing on/off comparison and silent switch not yet reported.
