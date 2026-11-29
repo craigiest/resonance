@@ -20,7 +20,9 @@ step with a list of what to test on the iPhone).
   default range, high-frequency entries, tone/gap defaults. Third run used a Bluetooth input (XLink Gateway, 8 kHz):
   invalid; the page now shows the mic in use and warns. Fourth set (iPhone mic): long low-range fits; decay fit
   made conservative since (simulation only). Fifth run: frequencies repeat, decay times vary about 2x.
-  Refine pass (median of 3 longest tones per resonance) and listening slider added (simulation only).
+  Refine pass (median of 3 longest tones per resonance) and listening slider added. Refine run on the phone:
+  the developer does not hear the listed resonances; results not trusted (paused). Slider 1 Hz steps, pulsed
+  listening tone and fixed-column progress added (headless check only).
 
 ## Caching
 GitHub Pages lets browsers cache files for about 10 minutes, and Safari has served an old `app.js`/`style.css`

@@ -100,7 +100,8 @@ function volume() { return dbToGain(Number($('volume').value)); }
 
 $('volume').oninput = () => {
   $('volumeVal').textContent = $('volume').value + ' dB';
-  if (osc) outGain.gain.setTargetAtTime(volume(), ctx.currentTime, 0.02);
+  // A pulsing listening tone reads the volume for each pulse itself.
+  if (osc && !Listen.pulsing()) outGain.gain.setTargetAtTime(volume(), ctx.currentTime, 0.02);
 };
 
 function stopSound() {
