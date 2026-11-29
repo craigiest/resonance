@@ -82,5 +82,22 @@
   long); fit only to 10 dB above the noise; rank only fits over >= 10 dB. Simulation now reads low
   instead of high: 55 Hz 1.27-1.59 s (actual 1.6), 87 Hz 1.35-1.50 (1.5), 140 Hz 0.49-0.63 (0.8).
 
+## Step 2 fifth run (bathroom, iPhone mic, 90-900 Hz, 24/oct, 0.4 s / 1.0 s, conservative fit)
+- Ranked: 474 Hz 3.47 s (12 dB fit), 213 Hz 3.40 s (12 dB), 349 Hz 1.84, 236 Hz 1.60, 287 Hz 0.97, 267, 409,
+  524, 621, 440 Hz. Typical 0.48 s. Unranked fits under 10 dB still read 4-11 s.
+- Compared with the fourth set: about 213, 236, 267, 287 and 349 Hz appear in both; the long single-tone
+  decays (245, 276, 436, 495, 643 Hz there; 474 Hz here) do not repeat. Single-tone decay times vary by
+  about 2x between runs; the frequencies repeat better than the decay times.
+
+## Refine pass and listening slider (added after the fifth run, at the developer's request)
+- Refine: +/- 1 semitone around the top 6 candidates of the last full run, 48 steps/octave, tone >= 0.6 s,
+  gap >= 1.5 s. A group's decay and frequency are now the medians of its 3 longest-ringing tones (both passes).
+  The refine run's typical decay comes from the full run before it.
+- Simulation (55, 87, 140 Hz; actual T60 about 1.6, 1.5, 0.8 s): full run 55.2 Hz 1.78 s, 86.7 Hz 0.68 s,
+  140 Hz 0.32 s; refined 55.0 Hz 1.76 s, 87.0 Hz 1.49 s, 140 Hz 0.37 s. The weak 140 Hz resonance
+  (small gain, short decay, about 2.5x the general 0.3 s) is not separated from the general reverberation.
+- Listen: slider over the measure range (log), +/- 5 cent buttons, glides while playing; tapping a result
+  row sets it.
+
 ## Room mode formula
 Axial modes: f = n * c / (2 L), c about 343 m/s at 20 °C. A 4 m dimension gives 43, 86, 129 Hz ...

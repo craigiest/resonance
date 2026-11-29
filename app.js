@@ -117,6 +117,8 @@ function stopSound() {
   $('tone').classList.remove('on');
   $('sweep').classList.remove('on');
   $('sweepNow').textContent = '';
+  $('lPlay').textContent = 'Play';
+  $('lPlay').classList.remove('on');
 }
 
 function startOsc(freq) {
