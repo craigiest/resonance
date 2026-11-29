@@ -48,7 +48,7 @@ const Measure = (() => {
     ctx = context;
     sr = ctx.sampleRate;
     try {
-      await ctx.audioWorklet.addModule('recorder-worklet.js?v=6');
+      await ctx.audioWorklet.addModule('recorder-worklet.js?v=7');
       node = new AudioWorkletNode(ctx, 'recorder', {
         numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit',
       });
@@ -295,13 +295,13 @@ const Measure = (() => {
     // The ring-down cannot be louder than the tone; if it is, playback and recording are out of step.
     if (res.tail > 3) { res.note = 'timing error'; return res; }
     const dyn = startDb - noise;                   // room for the decay above the noise
-    const lowest = -Math.min(25, dyn - 7);         // how far down the energy decay curve can be trusted
+    const lowest = -Math.min(20, dyn - 10);        // stay 10 dB clear of the noise
     if (lowest > -6) { res.note = 'below noise'; return res; }
 
-    // Energy decay curve (Schroeder): energy left after each moment, noise power subtracted.
-    // The next tone cuts the tail short, so the energy beyond the end is estimated from the power left at
-    // the end and the decay rate of a first fit without it, then added back once. (Repeating this can run
-    // away: a slower rate gives more added energy, which gives a slower rate.) Brief dips from beating barely affect it.
+    // Energy decay curve (Schroeder): energy left after each moment, noise power subtracted, fitted from 0 dB
+    // down to 'lowest'. Brief dips from beating barely affect it. The next tone cuts the tail short, which
+    // can only make the decay look faster; no correction is added for it, because an error in the noise
+    // estimate then makes slow, quiet tails look far too long (seen on the phone: 5-13 s fits over < 9 dB).
     const stride = 4, dt = stride / sr, end = b - h - Math.round(0.02 * sr), noiseP = Math.pow(10, noise / 10);
     const ts = [], p2 = [];
     for (let i = s; i < end; i += stride) {
@@ -309,26 +309,18 @@ const Measure = (() => {
       p2.push(Math.max(0, Math.pow(10, env.db[at(i)] / 10) - noiseP));
     }
     if (ts.length < 0.05 / dt) { res.note = 'too short'; return res; }
-    // Power still present at the end of the gap (last 20 ms, noise subtracted).
-    const nEnd = Math.max(1, Math.round(0.02 / dt));
-    const pEnd = p2.slice(-nEnd).reduce((x, y) => x + y, 0) / nEnd;
-    let slope = 0, used = 0, extra = 0;
-    for (let iter = 0; iter < 2; iter++) {
-      const cum = new Float64Array(p2.length);
-      let acc = extra;
-      for (let i = p2.length - 1; i >= 0; i--) { acc += p2[i] * dt; cum[i] = acc; }
-      const xs = [], ys = [];
-      for (let i = 0; i < p2.length; i++) {
-        const d = 10 * Math.log10(cum[i] / cum[0]);
-        if (d < lowest) break;
-        xs.push(ts[i]); ys.push(d);
-      }
-      if (xs.length < 0.03 / dt) break;
-      slope = fitLine(xs, ys);
-      used = -slope * xs[xs.length - 1];
-      if (slope >= 0) break;
-      extra = pEnd / (-slope * Math.LN10 / 10);   // energy beyond the end if it keeps decaying at this rate
+    const cum = new Float64Array(p2.length);
+    let acc = 0;
+    for (let i = p2.length - 1; i >= 0; i--) { acc += p2[i] * dt; cum[i] = acc; }
+    const xs = [], ys = [];
+    for (let i = 0; i < p2.length; i++) {
+      const d = 10 * Math.log10(cum[i] / cum[0]);
+      if (d < lowest) break;
+      xs.push(ts[i]); ys.push(d);
     }
+    if (xs.length < 0.03 / dt) { res.note = 'too short'; return res; }
+    const slope = fitLine(xs, ys);
+    const used = -slope * xs[xs.length - 1];
     res.range = used;
     if (slope >= 0 || used < 4) { res.note = 'no clear decay'; return res; }
     res.t60 = -60 / slope;
@@ -358,7 +350,7 @@ const Measure = (() => {
   // off and shortens its decay, so a group spans one semitone. Two resonances closer than that are merged.
   // Each group keeps the frequency, decay and level of its longest-ringing tone. Only decays measured
   // over at least MIN_RANGE dB are ranked; shorter ones are too uncertain (shown dim in the graph).
-  const MIN_RANGE = 8;
+  const MIN_RANGE = 10;
   function ranked(s) { return s.t60 && !s.note && s.range >= MIN_RANGE; }
   function peaks() {
     const pts = run.results.filter(ranked).sort((p, q) => q.t60 - p.t60);

@@ -17,7 +17,8 @@ step with a list of what to test on the iPhone).
   default 30 Hz start is silent for about a minute. Second run (96 steps/octave, 0.2 s / 0.5 s) had a dropout;
   gap detection, sanity checks and an energy-decay fit added since (simulation only). Open: external speaker,
   default range, high-frequency entries, tone/gap defaults. Third run used a Bluetooth input (XLink Gateway, 8 kHz):
-  invalid; the page now shows the mic in use and warns.
+  invalid; the page now shows the mic in use and warns. Fourth set (iPhone mic): long low-range fits; decay fit
+  made conservative since (simulation only). Repeatability between runs is the open question.
 
 ## Caching
 GitHub Pages lets browsers cache files for about 10 minutes, and Safari has served an old `app.js`/`style.css`
