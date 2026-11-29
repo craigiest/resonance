@@ -11,21 +11,15 @@ with the phone mic.
 - Plain HTML/CSS/JS, no build step, no libraries, so GitHub Pages serves the repo as is.
 
 ## Steps
-1. **Mic and speaker test.** Start the mic with voice processing off (echo cancellation, noise
-   suppression, auto gain), show what Safari actually applied, a live spectrum with peak hold,
-   and play a tone or a continuous sweep through the speaker. Answers: is the sweep picked up at a
-   usable level from the loudspeaker, is the processing really off, how low does the speaker reach.
-2. **Sweep measurement.** Play an exponential sine sweep while recording, deconvolve to an impulse
-   response, show the frequency response (20 Hz to 20 kHz, log axis) and a list of peaks.
-3. **Reference measurement.** Measure with the phone close to a surface/near-field (or a saved
-   reference) and divide it out, so peaks from the speaker and mic themselves are removed.
-4. **Stepped tones with gaps (alternate method).** Hold each frequency, measure its level, stop,
-   measure how fast it dies away in the gap. Resonances show as high level and long ring-down.
-   Step size finer at low frequencies.
-5. **Decay for the sweep method.** Ring-down time per frequency band from the impulse response,
-   so both methods can be compared on the same room.
-6. **Results view.** A ranked list of the likely resonant frequencies (ranked by level and decay),
-   each with its note name and +/- cents (A4 = 440 Hz), plus the frequency response graph.
-   Compare the two methods.
-7. **Optional (ask first):** external speaker or mic option; small-container mode; room-dimension
+1. **Mic and speaker test.** Done. Live spectrum, test tone and sweep. Finding: the sweep's level curve
+   mostly shows the speaker's own output, because the direct sound at the mic is far louder than the room.
+   So resonances are found by how long each frequency rings after the sound stops (decay), not by level.
+2. **Stepped tones with gaps.** Hold each tone, stop it, measure the ring-down at that frequency in the gap.
+   The tail's phase drift gives the frequency the room actually rings at; tones are grouped by that
+   frequency. Output: ranked list (frequency, note +/- cents, decay T60, times the typical decay, level),
+   a decay-time graph and a level graph (the frequency response as heard by the phone).
+3. **Sweep method.** Exponential sweep, deconvolve to an impulse response, decay per frequency from it,
+   same ranked list, to compare with step 2 (about 10 s instead of minutes).
+4. **Results.** Combine or compare the two methods.
+5. **Optional (ask first):** external speaker or mic option; small-container mode; room-dimension
    mode calculator for comparison.
