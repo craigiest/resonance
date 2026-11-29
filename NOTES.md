@@ -82,5 +82,12 @@
   long); fit only to 10 dB above the noise; rank only fits over >= 10 dB. Simulation now reads low
   instead of high: 55 Hz 1.27-1.59 s (actual 1.6), 87 Hz 1.35-1.50 (1.5), 140 Hz 0.49-0.63 (0.8).
 
+## Step 2 fifth run (bathroom, iPhone mic, 90-900 Hz, 24/oct, 0.4 s / 1.0 s, conservative fit)
+- Ranked: 474 Hz 3.47 s (12 dB fit), 213 Hz 3.40 s (12 dB), 349 Hz 1.84, 236 Hz 1.60, 287 Hz 0.97, 267, 409,
+  524, 621, 440 Hz. Typical 0.48 s. Unranked fits under 10 dB still read 4-11 s.
+- Compared with the fourth set: about 213, 236, 267, 287 and 349 Hz appear in both; the long single-tone
+  decays (245, 276, 436, 495, 643 Hz there; 474 Hz here) do not repeat. Single-tone decay times vary by
+  about 2x between runs; the frequencies repeat better than the decay times.
+
 ## Room mode formula
 Axial modes: f = n * c / (2 L), c about 343 m/s at 20 °C. A 4 m dimension gives 43, 86, 129 Hz ...
